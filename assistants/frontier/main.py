@@ -54,8 +54,13 @@ def main():
             continue
         if user_input == "/tools":
             use_tools = not use_tools
-            state = "[green]ON[/green]" if use_tools else "[red]OFF[/red]"
-            console.print(f"[yellow]Tool use: {state}[/yellow]\n")
+            if use_tools:
+                console.print("[yellow]Tool use: [green]ON[/green][/yellow]")
+                console.print("[dim]  • get_current_time — ask 'What time is it?'[/dim]")
+                console.print("[dim]  • calculate        — ask 'What is 1234 * 5678?'[/dim]")
+                console.print("[dim]  • save_note        — ask 'Save a note: buy milk'[/dim]\n")
+            else:
+                console.print("[yellow]Tool use: [red]OFF[/red][/yellow]\n")
             continue
 
         memory.add_user(user_input)

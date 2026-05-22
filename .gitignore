@@ -16,8 +16,9 @@ __pycache__/
 # Eval results (large JSON, regenerate with run_eval.py)
 eval/results/eval_results.json
 
-# Docker
-*.tar
+# Reports (generated artifacts)
+report/eval_report.pdf
+report/build_pdf.py
 
 # OS
 .DS_Store

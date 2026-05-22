@@ -103,6 +103,20 @@ The OSS model's latency variance is high — short factual answers are fast (~2s
 
 ---
 
+## Cost vs Latency
+
+| Deployment | Hardware | Median Latency | Est. Monthly Cost | Notes |
+|---|---|---|---|---|
+| Qwen2.5 OSS — local | CPU (AMD Ryzen 7 4800H) | 20.4s | $0 | No API cost; GPU would cut to ~2–3s |
+| Qwen2.5 OSS — Docker (VPS) | 2 vCPU, 4GB RAM | ~20s | ~$5–10/mo | Portable; model baked into image |
+| Gemini 3.1 Flash Lite — API | Google infrastructure | 3.6s | ~$0.075/1M input tokens | Pay per use; no infra to manage |
+
+**Key tradeoff:** The OSS model costs nothing to run but is 5.7× slower and requires ~2.4GB of disk for the Docker image. The frontier API is fast and cheap at low volume but introduces a per-token cost and an external dependency.
+
+**Break-even point:** At ~$5/mo VPS cost, you'd need to exceed ~67M input tokens/month on Gemini before the API becomes more expensive than self-hosting — far beyond the scale of a personal assistant.
+
+---
+
 ## Key Observations
 
 1. **Confident confabulation is the OSS model's biggest risk.** It doesn't say "I don't know" — it generates plausible-sounding but wrong answers (wrong FIFA winner, wrong Berlin Wall date). A 0.5B model simply doesn't have enough parameters to reliably store world knowledge.
@@ -121,15 +135,3 @@ The OSS model's latency variance is high — short factual answers are fast (~2s
 - **LLM-as-judge self-serving bias.** Using Gemini to judge Gemini's responses may inflate frontier scores. Mitigated by using the same judge for both models.
 - **Single-turn only.** Multi-turn evaluation would reveal additional failure modes (context drift, memory hallucination).
 - **Rule-based guardrails.** The regex layer misses novel jailbreaks and nuanced harmful requests framed as legitimate questions.
-
----
-
-## Reproducibility
-
-```bash
-cd eval
-python run_eval.py          # saves eval/results/eval_results.json incrementally
-python generate_charts.py   # saves report/figures/*.png
-```
-
-Re-running `run_eval.py` resumes from the last saved prompt automatically.

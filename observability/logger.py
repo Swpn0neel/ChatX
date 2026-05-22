@@ -5,18 +5,16 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-# Langfuse is optional — if keys aren't set, tracing is a no-op
-_ENABLED = bool(
-    os.environ.get("LANGFUSE_PUBLIC_KEY", "").startswith("lf_pk_") and
-    not os.environ.get("LANGFUSE_PUBLIC_KEY", "").endswith("...")
-)
+_pub = os.environ.get("LANGFUSE_PUBLIC_KEY", "").strip('"').strip("'")
+_sec = os.environ.get("LANGFUSE_SECRET_KEY", "").strip('"').strip("'")
+_host = os.environ.get("LANGFUSE_BASE_URL", "https://cloud.langfuse.com").strip('"').strip("'")
+
+_ENABLED = _pub.startswith("pk-lf-") and _sec.startswith("sk-lf-")
 
 if _ENABLED:
     from langfuse import Langfuse
-    _langfuse = Langfuse(
-        public_key=os.environ["LANGFUSE_PUBLIC_KEY"],
-        secret_key=os.environ["LANGFUSE_SECRET_KEY"],
-    )
+    _langfuse = Langfuse(public_key=_pub, secret_key=_sec, host=_host)
+    print(f"[observability] Langfuse tracing enabled → {_host}")
 else:
     _langfuse = None
 
@@ -24,13 +22,15 @@ else:
 def trace_chat(model_name: str):
     """
     Decorator for assistant .chat() methods.
-    Logs input messages, output response, latency, and model name to Langfuse.
-    Falls back to a no-op if Langfuse keys are not configured.
+    Logs input, output, latency, and model name to Langfuse.
+    No-op when Langfuse keys are not configured.
+    Streaming responses are passed through untouched (tracing skipped for streams).
     """
     def decorator(chat_fn):
         @wraps(chat_fn)
         def wrapper(self, messages, **kwargs):
-            if not _ENABLED:
+            # Skip tracing for streaming calls — buffering would break the UX
+            if kwargs.get("stream", False) or not _ENABLED:
                 return chat_fn(self, messages, **kwargs)
 
             trace = _langfuse.trace(name=f"{model_name}-chat")
