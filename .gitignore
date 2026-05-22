@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual environment
+.venv/
+
+# Environment variables (contains API keys)
+.env
+
+# Hugging Face model cache
+.cache/
+
+# Eval results (large JSON, regenerate with run_eval.py)
+eval/results/eval_results.json
+
+# Docker
+*.tar
+
+# OS
+.DS_Store
+Thumbs.db
+
+#Agent
+PLAN.md
